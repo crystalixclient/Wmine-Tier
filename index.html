@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WMINE TIERLIST</title>
+<style>
+:root{
+--bg:#070707;
+--card:#141414;
+--chip:#1c1c1c;
+--orange:#ff7a00;
+--orange-light:#ffb347;
+--orange-dark:#c25e00;
+--text:#f5f5f5;
+--muted:#8a8a8a;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{
+background:var(--bg);
+color:var(--text);
+font-family:'Segoe UI',system-ui,sans-serif;
+min-height:100vh;
+padding-bottom:110px;
+background-image:radial-gradient(circle at 50% 0%, rgba(255,122,0,.18), transparent 50%);
+}
+/* Шапка */
+header{
+text-align:center;
+padding:26px 16px 10px;
+}
+header h1{
+font-size:26px;
+font-weight:900;
+letter-spacing:2px;
+color:var(--orange);
+text-shadow:0 0 18px rgba(255,122,0,.6);
+}
+.ip-pill{
+display:inline-flex;align-items:center;gap:8px;
+margin-top:10px;
+background:#1a0f00;
+border:1px solid #7a3d00;
+padding:8px 16px;border-radius:999px;
+font-size:13px;font-weight:700;
+color:#ffd7a8;
+}
+.ip-pill .dot{
+width:8px;height:8px;border-radius:50%;
+background:var(--orange);box-shadow:0 0 8px var(--orange);
+}
+/* Верхние кнопки */
+.top-btns{
+display:flex;gap:12px;justify-content:center;
+padding:16px 16px 8px;flex-wrap:wrap;
+}
+.top-btn{
+display:flex;align-items:center;gap:8px;
+background:linear-gradient(135deg,#ff7a00,#b45309);
+border:1px solid var(--orange-light);
+color:#0a0a0a;
+padding:10px 18px;border-radius:12px;
+font-size:13px;font-weight:800;
+text-decoration:none;
+box-shadow:0 0 18px rgba(255,122,0,.5);
+transition:.2s;
+}
+.top-btn:hover{
+transform:translateY(-2px);
+box-shadow:0 0 26px rgba(255,122,0,.8);
+}
+/* Поиск */
+.search-wrap{padding:12px 16px 16px;}
+.search-box{
+display:flex;align-items:center;gap:10px;
+background:#141414;
+border:1px solid #5c2e00;
+border-radius:999px;
+padding:12px 18px;
+}
+.search-box input{
+flex:1;background:none;border:none;outline:none;
+color:var(--text);font-size:15px;
+}
+.search-box input::placeholder{color:#8a5a2b;}
+/* Карточки тиров */
+.tiers{padding:0 12px 20px;}
+.tier-card{
+background:var(--card);
+border:1px solid #3a1e00;
+border-radius:18px;
+padding:14px;
+margin-bottom:14px;
+box-shadow:inset 0 0 20px rgba(255,122,0,.06);
+}
+.tier-badge{
+display:inline-block;
+background:linear-gradient(135deg,#ff7a00,#c25e00);
+color:#0a0a0a;font-weight:900;font-size:14px;
+padding:6px 14px;border-radius:10px;
+letter-spacing:1px;margin-bottom:12px;
+box-shadow:0 0 10px rgba(255,122,0,.45);
+}
+.tier-players{
+display:flex;flex-wrap:wrap;gap:10px;
+}
+.player{
+background:var(--chip);
+border:1px solid #5c2e00;
+color:#ffe2c2;
+padding:10px 14px;border-radius:12px;
+font-size:14px;font-weight:600;
+}
+.empty{
+color:#8a5a2b;font-size:13px;font-style:italic;
+}
+/* Нижняя плавающая навигация */
+.bottom-nav{
+position:fixed;left:50%;bottom:18px;transform:translateX(-50%);
+display:flex;gap:6px;
+background:rgba(20,20,20,.95);
+border:1px solid #5c2e00;
+border-radius:999px;
+padding:8px;
+backdrop-filter:blur(10px);
+box-shadow:0 0 30px rgba(0,0,0,.6),0 0 20px rgba(255,122,0,.15);
+z-index:100;
+}
+.nav-btn{
+background:none;border:none;color:#c98a4b;
+display:flex;flex-direction:column;align-items:center;
+gap:4px;padding:8px 16px;border-radius:999px;
+font-size:11px;font-weight:800;letter-spacing:1px;
+cursor:pointer;transition:.25s;
+min-width:64px;
+}
+.nav-btn .icon{font-size:17px;}
+.nav-btn.active{
+background:linear-gradient(135deg,#ff7a00,#c25e00);
+color:#0a0a0a;
+box-shadow:0 0 20px rgba(255,122,0,.7);
+}
+</style>
+</head>
+<body>
+<header>
+<h1>WMINE TIERLIST</h1>
+<div class="ip-pill">
+<span class="dot"></span> IP: wmine.fun
+</div>
+</header>
+<div class="top-btns">
+<a class="top-btn" href="https://t.me/wminetier" target="_blank">✈️ Telegram канал</a>
+</div>
+<div class="search-wrap">
+<div class="search-box">
+<span>🔍</span>
+<input id="searchInput" type="text" placeholder="Поиск игрока или клана...">
+</div>
+</div>
+<div class="tiers" id="tiers"></div>
+<nav class="bottom-nav">
+<button class="nav-btn" data-tab="mk"><span class="icon">⚡</span>MK</button>
+<button class="nav-btn active" data-tab="all"><span class="icon">🏆</span>ALL</button>
+<button class="nav-btn" data-tab="pe"><span class="icon">📱</span>PE</button>
+<button class="nav-btn" data-tab="clans"><span class="icon">🛡️</span>CLANS</button>
+</nav>
+<script>
+/* ====== ДАННЫЕ ТИР-ЛИСТА (ПУСТЫЕ — только просмотр) ====== */
+const DATA = {
+all:   { ht1:[], lt1:[], ht2:[], lt2:[], ht3:[], lt3:[], ht4:[], lt4:[], ht5:[], lt5:[] },
+mk:    { ht1:[], lt1:[], ht2:[], lt2:[], ht3:[], lt3:[], ht4:[], lt4:[], ht5:[], lt5:[] },
+pe:    { ht1:[], lt1:[], ht2:[], lt2:[], ht3:[], lt3:[], ht4:[], lt4:[], ht5:[], lt5:[] },
+clans: { ht1:[], lt1:[], ht2:[], lt2:[], ht3:[], lt3:[], ht4:[], lt4:[], ht5:[], lt5:[] }
+};
+const TIER_ORDER = ["ht1","lt1","ht2","lt2","ht3","lt3","ht4","lt4","ht5","lt5"];
+let currentTab = "all";
+let searchQuery = "";
+const tiersEl = document.getElementById("tiers");
+const searchInput = document.getElementById("searchInput");
+function render(){
+const list = DATA[currentTab];
+tiersEl.innerHTML = "";
+TIER_ORDER.forEach(tier=>{
+let players = list[tier] || [];
+if(searchQuery){
+players = players.filter(p => p.toLowerCase().includes(searchQuery));
+}
+const card = document.createElement("div");
+card.className = "tier-card";
+const badge = document.createElement("div");
+badge.className = "tier-badge";
+badge.textContent = tier.toUpperCase();
+card.appendChild(badge);
+const playersBox = document.createElement("div");
+playersBox.className = "tier-players";
+if(players.length === 0){
+const empty = document.createElement("span");
+empty.className = "empty";
+empty.textContent = "— пусто —";
+playersBox.appendChild(empty);
+} else {
+players.forEach(nick=>{
+const chip = document.createElement("div");
+chip.className = "player";
+chip.textContent = nick;
+playersBox.appendChild(chip);
+});
+}
+card.appendChild(playersBox);
+tiersEl.appendChild(card);
+});
+}
+searchInput.addEventListener("input", e=>{
+searchQuery = e.target.value.trim().toLowerCase();
+render();
+});
+document.querySelectorAll(".nav-btn").forEach(btn=>{
+btn.addEventListener("click", ()=>{
+document.querySelectorAll(".nav-btn").forEach(b=>b.classList.remove("active"));
+btn.classList.add("active");
+currentTab = btn.dataset.tab;
+render();
+});
+});
+render();
+</script>
+</body>
+</html>
